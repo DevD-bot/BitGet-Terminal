@@ -1,0 +1,20 @@
+{
+  "name": "solana-memecoin-alpha-agent",
+  "version": "1.0.0",
+  "description": "AI-powered Solana memecoin discovery, analysis, and trading agent built with Bitget Wallet Skills",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node src/server.js",
+    "start": "NODE_ENV=production node src/server.js"
+  },
+  "keywords": ["solana", "memecoin", "ai-agent", "bitget-wallet", "trading", "defi"],
+  "author": "CryptoHackathon Team",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "node-fetch": "^3.3.2",
+    "ws": "^8.18.0"
+  }
+}

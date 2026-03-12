@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SolAlpha — Demo Trading Terminal</title>
+  <meta name="description" content="Practice meme coin trading with virtual funds — AI-powered demo terminal with Money Builder auto-trade">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/demo.css">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="demo-topbar">
+    <div class="demo-topbar-left">
+      <div class="demo-brand">
+        <img src="img/logo.png" alt="SolAlpha" class="demo-brand-logo">
+        <span class="demo-brand-name">SolAlpha</span>
+      </div>
+      <div class="demo-badge">
+        <span class="demo-badge-icon">🎮</span>
+        <span class="demo-badge-text">Demo Mode</span>
+        <span class="demo-badge-label">VIRTUAL</span>
+      </div>
+    </div>
+    <div class="demo-wallet-strip">
+      <div class="wallet-metric">
+        <span class="wallet-metric-label">Balance</span>
+        <span class="wallet-metric-value" id="w-balance">— SOL</span>
+      </div>
+      <div class="wallet-sep"></div>
+      <div class="wallet-metric">
+        <span class="wallet-metric-label">Portfolio</span>
+        <span class="wallet-metric-value" id="w-total">—</span>
+      </div>
+      <div class="wallet-sep"></div>
+      <div class="wallet-metric">
+        <span class="wallet-metric-label">P&L</span>
+        <span class="wallet-metric-value neutral" id="w-pnl">$0.00</span>
+      </div>
+      <div class="wallet-sep"></div>
+      <div class="wallet-metric">
+        <span class="wallet-metric-label">Positions</span>
+        <span class="wallet-metric-value" id="w-positions">0</span>
+      </div>
+      <div class="wallet-sep"></div>
+      <div class="wallet-metric">
+        <span class="wallet-metric-label">Win Rate</span>
+        <span class="wallet-metric-value" id="w-winrate">—</span>
+      </div>
+    </div>
+    <div class="demo-topbar-right">
+      <a href="/guide.html" class="btn-reset" style="text-decoration:none; background:rgba(255,255,255,0.05); color:#94a3b8; border-color:rgba(255,255,255,0.1);">📖 Guide</a>
+      <button class="btn-reset" id="btn-reset" title="Reset demo wallet">🔄 Reset</button>
+      <a href="/" class="btn-reset" style="text-decoration:none">← Terminal</a>
+    </div>
+  </header>
+
+  <!-- Money Builder Bar -->
+  <div class="money-builder-bar">
+    <div class="mb-label">
+      <span class="mb-icon">⚡</span>
+      <span>Money Builder</span>
+    </div>
+    <div class="mb-toggle" id="mb-toggle" title="Toggle auto-trading">
+      <div class="mb-toggle-knob"></div>
+    </div>
+    <span class="mb-status idle" id="mb-status">IDLE</span>
+    <div class="mb-stats">
+      <div class="mb-stat">
+        <span>Scanned:</span>
+        <span class="mb-stat-val" id="mb-scanned">0</span>
+      </div>
+      <div class="mb-stat">
+        <span>Signals:</span>
+        <span class="mb-stat-val" id="mb-signals">0</span>
+      </div>
+      <div class="mb-stat">
+        <span>Auto-Trades:</span>
+        <span class="mb-stat-val" id="mb-trades">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pipeline Strip -->
+  <div class="demo-pipeline">
+    <div class="pipe-step active" id="pipe-scan">
+      <span class="pipe-dot"></span>
+      <span class="pipe-label">Scan</span>
+      <span class="pipe-count" id="pipe-scan-n">0</span>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step" id="pipe-analyze">
+      <span class="pipe-dot"></span>
+      <span class="pipe-label">Analyze</span>
+      <span class="pipe-count" id="pipe-analyze-n">0</span>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step" id="pipe-signal">
+      <span class="pipe-dot"></span>
+      <span class="pipe-label">Signal</span>
+      <span class="pipe-count" id="pipe-signal-n">0</span>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step" id="pipe-trade">
+      <span class="pipe-dot"></span>
+      <span class="pipe-label">Demo Trade</span>
+      <span class="pipe-count" id="pipe-trade-n">0</span>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step" id="pipe-profit">
+      <span class="pipe-dot"></span>
+      <span class="pipe-label">Profit</span>
+      <span class="pipe-count" id="pipe-profit-n">$0</span>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="demo-layout">
+
+    <!-- Left: Token List -->
+    <aside class="token-panel">
+      <div class="panel-header">
+        <span class="panel-title">Live Tokens</span>
+        <span class="panel-count" id="token-count">0</span>
+      </div>
+      <input class="token-search" type="text" placeholder="Search tokens…" id="token-search">
+      <div class="token-list" id="token-list">
+        <div class="token-empty">Scanning for tokens…</div>
+      </div>
+    </aside>
+
+    <!-- Center: Trading Panel -->
+    <main class="trading-panel">
+      <div id="no-token-view" class="no-token-selected">
+        <div class="no-token-icon">📊</div>
+        <div class="no-token-text">Select a token to trade</div>
+        <div class="no-token-sub">Choose from the live token list on the left, or enable Money Builder for auto-trading</div>
+      </div>
+      <div id="token-view" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+        <!-- Token Detail Header -->
+        <div class="token-detail-header">
+          <div class="token-detail-icon" id="td-icon">🪙</div>
+          <div class="token-detail-name">
+            <div class="token-detail-sym" id="td-symbol">—</div>
+            <div class="token-detail-fullname" id="td-name">—</div>
+          </div>
+          <div class="token-detail-price">
+            <div class="token-detail-price-val" id="td-price">$0</div>
+            <div class="token-detail-change" id="td-change">+0.0%</div>
+          </div>
+        </div>
+        <!-- Chart + Trade Form -->
+        <div class="trade-zone">
+          <div class="chart-area">
+            <div class="chart-metrics">
+              <div class="chart-metric">
+                <div class="chart-metric-label">Liquidity</div>
+                <div class="chart-metric-value" id="td-liq">—</div>
+              </div>
+              <div class="chart-metric">
+                <div class="chart-metric-label">Volume 24h</div>
+                <div class="chart-metric-value" id="td-vol">—</div>
+              </div>
+              <div class="chart-metric">
+                <div class="chart-metric-label">Market Cap</div>
+                <div class="chart-metric-value" id="td-mcap">—</div>
+              </div>
+              <div class="chart-metric">
+                <div class="chart-metric-label">Buys/Sells 1h</div>
+                <div class="chart-metric-value" id="td-txns">—</div>
+              </div>
+            </div>
+            <div class="chart-placeholder">
+              <canvas class="spark-canvas" id="spark-canvas"></canvas>
+              <div class="chart-overlay-text">
+                <div class="big-text" id="chart-big">—</div>
+                <div class="sub-text">Live price from DexScreener</div>
+              </div>
+            </div>
+          </div>
+          <!-- Trade Form -->
+          <div class="trade-form">
+            <div class="trade-form-header">
+              <button class="trade-tab active-buy" id="tab-buy" data-side="buy">Buy</button>
+              <button class="trade-tab" id="tab-sell" data-side="sell">Sell</button>
+            </div>
+            <div class="trade-form-body">
+              <div class="trade-input-group">
+                <span class="trade-input-label">Amount (SOL)</span>
+                <input class="trade-input" type="number" id="trade-amount" value="0.5" step="0.1" min="0.01">
+              </div>
+              <div class="trade-amount-presets">
+                <button class="trade-preset" data-val="0.1">0.1</button>
+                <button class="trade-preset" data-val="0.25">0.25</button>
+                <button class="trade-preset" data-val="0.5">0.5</button>
+                <button class="trade-preset" data-val="1.0">1.0</button>
+                <button class="trade-preset" data-val="2.0">2.0</button>
+              </div>
+              <div class="trade-info">
+                <span>Available</span>
+                <span class="trade-info-val" id="trade-avail">— SOL</span>
+              </div>
+              <div class="trade-info">
+                <span>Est. Value</span>
+                <span class="trade-info-val" id="trade-est">—</span>
+              </div>
+              <button class="btn-execute buy-btn" id="btn-execute">BUY</button>
+              <div class="trade-info" style="text-align:center; justify-content:center; margin-top:4px;">
+                <span style="color:var(--text-3); font-size:9px;">⚠ Demo Only — No real funds used</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right: Portfolio & Activity -->
+    <aside class="right-panel">
+      <div class="right-tabs">
+        <button class="right-tab active" data-section="positions" id="rtab-positions">Positions</button>
+        <button class="right-tab" data-section="history" id="rtab-history">History</button>
+        <button class="right-tab" data-section="activity" id="rtab-activity">Activity</button>
+      </div>
+      <div class="right-content">
+        <div class="right-section active" id="section-positions">
+          <div class="position-list" id="position-list">
+            <div class="position-empty">No open positions</div>
+          </div>
+        </div>
+        <div class="right-section" id="section-history">
+          <div class="trade-list" id="trade-history-list">
+            <div class="position-empty">No trades yet</div>
+          </div>
+        </div>
+        <div class="right-section" id="section-activity">
+          <div class="activity-list" id="activity-list">
+            <div class="activity-empty">Waiting for activity…</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Bottom Bar -->
+  <footer class="demo-bottombar">
+    <div class="ws-indicator">
+      <div class="ws-dot" id="ws-dot"></div>
+      <span id="ws-label">Connecting</span>
+    </div>
+    <span>Demo Trading Terminal — Virtual wallet, real market data</span>
+    <span>SolAlpha · #AgentTalentShow</span>
+  </footer>
+
+  <script src="js/demo-app.js"></script>
+</body>
+</html>

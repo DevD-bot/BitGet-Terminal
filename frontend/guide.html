@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guide & Deployment - SolAlpha</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/guide.css">
+  <!-- Markdown parser -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <!-- Header -->
+  <header class="guide-header">
+    <div class="header-left">
+      <div class="logo">
+        <img src="/img/logo.png" alt="SolAlpha Logo" class="header-logo-img">
+        <span class="logo-text">SolAlpha <span class="badge">GUIDE</span></span>
+      </div>
+    </div>
+    <div class="header-right">
+      <a href="/demo.html" class="btn-link">🎮 Demo Trading</a>
+      <a href="/" class="btn-link back-link">← Terminal</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="sidebar">
+      <ul>
+        <li class="active" data-target="getting-started"><i class="fas fa-rocket"></i> Getting Started</li>
+        <li data-target="money-builder"><i class="fas fa-bolt"></i> Money Builder AI</li>
+        <li data-target="demo-trading"><i class="fas fa-gamepad"></i> Demo Mode</li>
+        <li data-target="security"><i class="fas fa-shield-alt"></i> Security Features</li>
+      </ul>
+    </nav>
+    <div class="content" id="content-area">
+      <!-- Content injected by JS -->
+    </div>
+  </main>
+
+  <script src="js/guide.js"></script>
+</body>
+</html>

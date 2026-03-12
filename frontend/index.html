@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SolAlpha — Memecoin Trading Terminal</title>
+  <meta name="description" content="AI-powered Solana memecoin discovery and trading terminal built with Bitget Wallet Skills">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <img src="img/logo.png" alt="SolAlpha" class="brand-logo">
+        <span class="brand-name">SolAlpha</span>
+        <span class="brand-tag">TERMINAL</span>
+      </div>
+      <div class="amg-badge" id="amg-badge">
+        <span class="amg-icon">⚡</span>
+        <span class="amg-text">Auto Money Generator</span>
+        <span class="amg-status" id="amg-status">ACTIVE</span>
+      </div>
+    </div>
+    <div class="topbar-metrics">
+      <div class="metric" id="metric-pnl">
+        <span class="metric-label">P&L</span>
+        <span class="metric-value neutral" id="m-pnl">$0.00</span>
+      </div>
+      <div class="metric-sep"></div>
+      <div class="metric">
+        <span class="metric-label">Positions</span>
+        <span class="metric-value" id="m-positions">0</span>
+      </div>
+      <div class="metric-sep"></div>
+      <div class="metric">
+        <span class="metric-label">Win Rate</span>
+        <span class="metric-value" id="m-winrate">—</span>
+      </div>
+      <div class="metric-sep"></div>
+      <div class="metric">
+        <span class="metric-label">Discovered</span>
+        <span class="metric-value" id="m-discovered">0</span>
+      </div>
+      <div class="metric-sep"></div>
+      <div class="metric">
+        <span class="metric-label">Signals</span>
+        <span class="metric-value" id="m-signals">0</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="agent-pill" id="agent-pill">
+        <span class="agent-dot"></span>
+        <span class="agent-label">Offline</span>
+      </div>
+      <button class="btn-agent" id="btn-toggle">Start</button>
+      <a href="/guide.html" class="btn-agent" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.05); border-color:rgba(255,255,255,0.1); color:#94a3b8;">📖 Guide</a>
+      <a href="/demo.html" class="btn-agent" style="text-decoration:none; display:inline-flex; align-items:center; gap:4px; background:linear-gradient(135deg, rgba(0,192,118,0.08), rgba(139,92,246,0.08)); border-color:rgba(0,192,118,0.2); color:#00c076;">🎮 Demo Trading</a>
+    </div>
+  </header>
+
+  <!-- Pipeline Status -->
+  <div class="pipeline-strip">
+    <div class="pipe-step active" id="pipe-scan">
+      <span class="pipe-dot"></span>
+      <span class="pipe-label">Scan</span>
+      <span class="pipe-count" id="pipe-scan-n">0</span>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step" id="pipe-analyze">
+      <span class="pipe-dot"></span>
+      <span class="pipe-label">Analyze</span>
+      <span class="pipe-count" id="pipe-analyze-n">0</span>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step" id="pipe-signal">
+      <span class="pipe-dot"></span>
+      <span class="pipe-label">Signal</span>
+      <span class="pipe-count" id="pipe-signal-n">0</span>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step" id="pipe-trade">
+      <span class="pipe-dot"></span>
+      <span class="pipe-label">Trade</span>
+      <span class="pipe-count" id="pipe-trade-n">0</span>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step" id="pipe-profit">
+      <span class="pipe-dot"></span>
+      <span class="pipe-label">Profit</span>
+      <span class="pipe-count" id="pipe-profit-n">$0</span>
+    </div>
+  </div>
+
+  <!-- Layout -->
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="discover" id="nav-discover">
+          <span class="nav-icon">◎</span>
+          <span class="nav-label">Discover</span>
+        </button>
+        <button class="nav-item" data-tab="signals" id="nav-signals">
+          <span class="nav-icon">▲</span>
+          <span class="nav-label">Signals</span>
+        </button>
+        <button class="nav-item" data-tab="positions" id="nav-positions">
+          <span class="nav-icon">◆</span>
+          <span class="nav-label">Positions</span>
+        </button>
+        <button class="nav-item" data-tab="history" id="nav-history">
+          <span class="nav-icon">≡</span>
+          <span class="nav-label">History</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="ws-dot" id="ws-dot"></div>
+        <span class="ws-label" id="ws-label">Connecting</span>
+      </div>
+    </aside>
+
+    <!-- Main Panel -->
+    <main class="main-panel">
+
+      <!-- Discover Tab -->
+      <section class="panel active" id="panel-discover">
+        <div class="panel-toolbar">
+          <h2 class="panel-title">Discovered Tokens</h2>
+          <input class="toolbar-search" type="text" placeholder="Filter by name or symbol…" id="search-tokens">
+          <span class="toolbar-count" id="token-count">0 tokens</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="tokens-table">
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-token">Token</th>
+                <th class="col-price">Price</th>
+                <th class="col-change">1h %</th>
+                <th class="col-change">24h %</th>
+                <th class="col-num">Liq</th>
+                <th class="col-num">Vol 24h</th>
+                <th class="col-num">MCap</th>
+                <th class="col-num">Buys/Sells 1h</th>
+                <th class="col-age">Age</th>
+                <th class="col-link"></th>
+              </tr>
+            </thead>
+            <tbody id="tokens-body">
+              <tr class="row-empty"><td colspan="11">Scanning for tokens…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Signals Tab -->
+      <section class="panel" id="panel-signals">
+        <div class="panel-toolbar">
+          <h2 class="panel-title">Trading Signals</h2>
+          <select class="toolbar-select" id="filter-signal">
+            <option value="all">All</option>
+            <option value="BUY">BUY</option>
+            <option value="WATCH">WATCH</option>
+            <option value="AVOID">AVOID</option>
+          </select>
+          <span class="toolbar-count" id="signal-count">0 signals</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="signals-table">
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-signal">Signal</th>
+                <th class="col-token">Token</th>
+                <th class="col-price">Price</th>
+                <th class="col-change">1h %</th>
+                <th class="col-score">Risk</th>
+                <th class="col-score">Trend</th>
+                <th class="col-score">Score</th>
+                <th class="col-num">Liq</th>
+                <th class="col-checks">Checks</th>
+                <th class="col-action"></th>
+              </tr>
+            </thead>
+            <tbody id="signals-body">
+              <tr class="row-empty"><td colspan="11">Analyzing tokens…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Positions Tab -->
+      <section class="panel" id="panel-positions">
+        <div class="panel-toolbar">
+          <h2 class="panel-title">Open Positions</h2>
+          <span class="toolbar-count" id="pos-count">0 open</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="positions-table">
+            <thead>
+              <tr>
+                <th class="col-token">Token</th>
+                <th class="col-price">Entry</th>
+                <th class="col-price">Current</th>
+                <th class="col-num">Amount</th>
+                <th class="col-change">P&L %</th>
+                <th class="col-num">P&L $</th>
+                <th class="col-age">Held</th>
+                <th class="col-action"></th>
+              </tr>
+            </thead>
+            <tbody id="positions-body">
+              <tr class="row-empty"><td colspan="8">No open positions</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- History Tab -->
+      <section class="panel" id="panel-history">
+        <div class="panel-toolbar">
+          <h2 class="panel-title">Trade History</h2>
+          <span class="toolbar-count" id="trade-count">0 trades</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="history-table">
+            <thead>
+              <tr>
+                <th class="col-age">Time</th>
+                <th class="col-signal">Type</th>
+                <th class="col-token">Token</th>
+                <th class="col-price">Price</th>
+                <th class="col-change">P&L %</th>
+                <th class="col-num">P&L $</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody id="history-body">
+              <tr class="row-empty"><td colspan="7">No trades yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Panel — Activity Feed -->
+    <aside class="activity-panel">
+      <div class="activity-header">
+        <span class="activity-title">Activity</span>
+        <select class="activity-filter" id="filter-activity">
+          <option value="all">All</option>
+          <option value="trade">Trades</option>
+          <option value="signal">Signals</option>
+          <option value="scan">Scans</option>
+          <option value="error">Errors</option>
+        </select>
+      </div>
+      <div class="activity-feed" id="activity-feed">
+        <div class="activity-empty">Waiting for agent…</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bottombar">
+    <span>Built with <a href="https://github.com/bitget-wallet-ai-lab/bitget-wallet-skill" target="_blank" rel="noopener">Bitget Wallet Skill</a> · Solana Agent Economy Hackathon 2026</span>
+    <span>#AgentTalentShow</span>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
